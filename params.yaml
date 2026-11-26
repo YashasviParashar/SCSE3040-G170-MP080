@@ -1,0 +1,46 @@
+# MP080 settings. Read by src/mp080/config.py with yaml.safe_load.
+project:
+  group_id: "G170"
+  problem_id: "MP080"
+
+data:
+  # the ORIGINAL file from the course zip; only used for its SHA-256 (first one found is used)
+  train_raw: [data/raw/train.csv, data/train.csv]
+  # the CLEANED training table made by the data lead's cleaning code
+  train_clean: data/train_clean.csv
+  # the form; the tracking part is filled by `python -m mp080.train` (first one found is used)
+  findings: [reports/findings.yaml, findings.yaml]
+
+columns:
+  target: spoilage_pct
+  group: chamber
+  numeric_features:
+    - storage_days
+    - temp_set_c
+    - humidity_pct
+    - power_cuts_hours
+    - bag_weight_kg
+    - door_openings_per_day
+  text_columns:
+    - crop
+    - chamber
+
+# the model refuses to train on a cleaned file that still looks dirty
+validation:
+  max_target: 50            # no spoilage_pct above this (typo rows must be fixed)
+  max_text_levels: 3        # crop and chamber have 3 real values each
+  max_group_ratio: 5        # per-chamber medians of a feature must not differ by more than this
+
+training:
+  experiment_name: mp080-spoilage
+  registered_model_name: mp080-spoilage-model
+  model_file: models/model.joblib
+  cv_folds: 5
+  random_state: 42
+  # every entry is one MLflow run; the run with the lowest mae_cv becomes v1
+  runs:
+    - {name: linear_regression, model: LinearRegression, params: {}}
+    - {name: ridge_alpha_1, model: Ridge, params: {alpha: 1.0}}
+    - {name: random_forest_100, model: RandomForestRegressor, params: {n_estimators: 100, min_samples_leaf: 2}}
+    - {name: gradient_boosting_200, model: GradientBoostingRegressor, params: {n_estimators: 200, learning_rate: 0.05, max_depth: 3}}
+    - {name: hist_gradient_boosting, model: HistGradientBoostingRegressor, params: {max_iter: 200, learning_rate: 0.05}}
