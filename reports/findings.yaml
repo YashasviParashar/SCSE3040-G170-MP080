@@ -1,0 +1,53 @@
+group_id: G170
+problem_id: MP080
+data_issues:
+  leaking_column:
+    present: true
+    column: spoilage_found_at_unloading
+  unit_mixup:
+    present: true
+    column: power_cuts_hours
+    group_value: Chamber 2
+    factor: 60
+  sentinel_value:
+    present: false
+    column: null
+    value: null
+    count: null
+  duplicate_rows:
+    present: false
+    count: 0
+  stuck_sensor:
+    present: true
+    column: door_openings_per_day
+    start_date: '2026-02-03'
+    end_date: '2026-02-21'
+  target_typos:
+    present: true
+    count: 15
+  spelling_variants:
+    present: true
+    column: crop
+    true_levels: 3
+tracking:
+  experiment_name: mp080-spoilage
+  best_run_id: de56f94b2e7a489d8ff8e0273b6e1ccd
+  registered_model_name: mp080-spoilage-model
+  champion_version: 2
+monitoring:
+  psi:
+    storage_days: 6.585676260575608
+    temp_set_c: 0.04750963699608007
+    humidity_pct: 0.041238096434975585
+    power_cuts_hours: 0.0979372704504471
+    bag_weight_kg: 0.025006101632494723
+    door_openings_per_day: 0.05439186623492841
+  most_drifted_feature: storage_days
+  mae_by_group:
+    Chamber 1: 0.84879735649494
+    Chamber 2: 5.053829738300969
+    Chamber 3: 0.8867354699118223
+  worst_served_group: Chamber 2
+  mae_v1_on_check: 2.0116807314001695
+  mae_v2_on_check: 1.3439896829177829
+  decision: promote
